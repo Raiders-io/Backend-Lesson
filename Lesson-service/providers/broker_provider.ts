@@ -12,22 +12,22 @@ import {
 import file from '#service/file'
 
 export default class BrokerProvider {
-  constructor(protected app: ApplicationService) {}
+  constructor(protected app: ApplicationService) { }
 
   /**
    * Register bindings to the container
    */
-  register() {}
+  register() { }
 
   /**
    * The container bindings have booted
    */
-  async boot() {}
+  async boot() { }
 
   /**
    * The application has been booted
    */
-  async start() {}
+  async start() { }
 
   /**
    * The process has been started
@@ -60,13 +60,13 @@ export default class BrokerProvider {
       }
     })
 
-    userConsumer.on('username.updated', async (event: any) => {
+    userConsumer.on('user.username.updated', async (event: any) => {
       try {
         const payload = await usernameUpdatedValidator.validate(event.payload)
         const user = await User.findBy('id', payload.userId)
 
         if (!user) {
-          console.warn(`username.updated: user ${payload.userId} not found`)
+          console.warn(`user.username.updated: user ${payload.userId} not found`)
           return
         }
 
