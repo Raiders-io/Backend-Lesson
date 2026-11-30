@@ -30,7 +30,10 @@ export default class LessonsController {
       }
     }
 
-    const lessons = await LessonHeader.query().preload('tags').where('isPrivate', false).paginate(page, limit)
+    const lessons = await LessonHeader.query()
+      .preload('tags')
+      .where('isPrivate', false)
+      .paginate(page, limit)
     return response.ok(lessons)
   }
 
