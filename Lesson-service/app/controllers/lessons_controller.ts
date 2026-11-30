@@ -10,17 +10,18 @@ import { lessonCreationValidator, lessonUpdateValidator } from '#validators/less
 import { isUniqueViolation } from '#utils/errors'
 import { slugify } from '#utils/slug'
 
-//TODO maybe do a function for the try catch msg
 export default class LessonsController {
   /**
    * Display a list of resource
    */
   async index({ request, response }: HttpContext) {
     const authorId = request.ctx?.userId
+    const page = Math.max(1, Number(request.input('page', 1)) || 1)
+    const limit = Math.min(Math.max(1, Number(request.input('limit', 10)) || 10), 100)
 
     if (authorId) {
       try {
-        const lesson = await LessonOperations.getLessonByAuthor(authorId, authorId)
+        const lesson = await LessonOperations.getLessonByAuthorId(authorId, page, limit, authorId)
         return lesson
       } catch (error) {
         return response.internalServerError(
@@ -28,7 +29,8 @@ export default class LessonsController {
         )
       }
     }
-    const lessons = await LessonHeader.query().preload('tags').where('isPrivate', false)
+
+    const lessons = await LessonHeader.query().preload('tags').where('isPrivate', false).paginate(page, limit)
     return response.ok(lessons)
   }
 
@@ -40,6 +42,7 @@ export default class LessonsController {
       .where('username', params.author)
       .firstOrFail()
       .then((user) => user.id)
+
     const lesson = await LessonOperations.getLessonByAuthorAndContent(
       authorId,
       params.content,
@@ -63,7 +66,15 @@ export default class LessonsController {
       .firstOrFail()
       .then((user) => user.id)
 
-    const lessons = await LessonOperations.getLessonByAuthor(authorId, request.ctx?.userId)
+    const page = Math.max(1, Number(request.input('page', 1)) || 1)
+    const limit = Math.min(Math.max(1, Number(request.input('limit', 10)) || 10), 100)
+
+    const lessons = await LessonOperations.getLessonByAuthorId(
+      authorId,
+      page,
+      limit,
+      request.ctx?.userId
+    )
 
     if (!lessons) {
       return response.notFound(ErrorMessage.Lessons.NotFoundAuthor)

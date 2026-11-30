@@ -158,4 +158,3 @@ if [ "$HELP" = true ]; then
   exit 0
 fi
 check_env
-docker compose -f $DIRPATH/docker-compose.yml up -d --build --remove-orphans

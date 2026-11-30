@@ -103,15 +103,6 @@ export class LessonOperations {
     }
   }
 
-  async getLessonByAuthor(authorId: string, userId?: string) {
-    const lessons = await LessonHeader.query()
-      .where('author_id', authorId)
-      .preload('tags')
-      .preload('author')
-
-    return filterPrivate(lessons, userId)
-  }
-
   async getLessonByAuthorAndContent(authorId: string, content: string, userId?: string) {
     const lesson = await LessonHeader.query()
       .where('author_id', authorId)
@@ -129,10 +120,18 @@ export class LessonOperations {
     return isAccessble(lesson, userId) ? lesson : null
   }
 
-  async getLessonByAuthorId(authorId: string, userId?: string) {
-    const lessons = await LessonHeader.findManyBy('author_id', authorId)
+  async getLessonByAuthorId(authorId: string, page: number, limit: number, userId?: string) {
+    const lessons = await LessonHeader.query()
+      .where('author_id', authorId)
+      .where((query) => {
+        query.where('is_private', false)
+        if (userId) query.orWhere('author_id', userId)
+      })
+      .preload('tags')
+      .preload('author')
+      .paginate(page, limit)
 
-    return filterPrivate(lessons, userId)
+    return lessons
   }
 
   async getLessonsByIds(lessonIds: string[], userId?: string) {
