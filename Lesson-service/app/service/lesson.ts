@@ -134,6 +134,13 @@ export class LessonOperations {
     return lessons
   }
 
+  async getOwnLesson(userId: string, page: number, limit: number, isPrivate?: boolean) {
+    const query = LessonHeader.query().where('author_id', userId)
+    if (isPrivate !== undefined) query.where('is_private', isPrivate)
+
+    return await query.preload('tags').preload('author').paginate(page, limit)
+  }
+
   async getLessonsByIds(lessonIds: string[], userId?: string) {
     return filterPrivate(await LessonHeader.query().whereIn('lesson_id', lessonIds), userId)
   }

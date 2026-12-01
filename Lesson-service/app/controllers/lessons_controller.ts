@@ -18,10 +18,12 @@ export default class LessonsController {
     const authorId = request.ctx?.userId
     const page = Math.max(1, Number(request.input('page', 1)) || 1)
     const limit = Math.min(Math.max(1, Number(request.input('limit', 10)) || 10), 100)
+    const rawPrivate = request.input('visibility')
+    const isPrivate = rawPrivate === 'private' ? true : rawPrivate === 'public' ? false : undefined
 
     if (authorId) {
       try {
-        const lesson = await LessonOperations.getLessonByAuthorId(authorId, page, limit, authorId)
+        const lesson = await LessonOperations.getOwnLesson(authorId, page, limit, isPrivate)
         return lesson
       } catch (error) {
         return response.internalServerError(
