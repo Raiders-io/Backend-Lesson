@@ -71,32 +71,44 @@ Source: [`lessons_controller.ts:75-79`](../Lesson-service/app/controllers/lesson
 
 ### `GET /lessons`
 
-List lessons.
+List lessons, paginated.
 
-- **Authenticated caller:** returns lessons authored by `ctx.userId` (public and private).
-- **Anonymous caller:** returns all public lessons (`is_private = false`).
+**Query parameters:**
 
-**Response (`200 OK`):**
+| Name | Default | Notes |
+|------|---------|-------|
+| `page` | `1` | Minimum 1. |
+| `limit` | `10` | Clamped to 1–100. |
+| `visibility` | unset | `public` or `private` filters the caller's own lessons. Any other value is ignored. Only applies to authenticated callers. |
+
+- **Authenticated caller:** returns lessons authored by `ctx.userId`, public and private, optionally filtered by `visibility`.
+- **Anonymous caller:** returns all public lessons (`is_private = false`). `visibility` is ignored.
+
+**Response (`200 OK`):** a paginated object (Lucid paginator), not a bare array. The lessons are in `data`:
 
 ```json
-[
-  {
-    "lessonId": "uuid",
-    "title": "...",
-    "slug": "...",
-    "description": "...",
-    "authorId": "uuid",
-    "isPrivate": false,
-    "pertinence": 0,
-    "createdAt": "...",
-    "updatedAt": "...",
-    "tags": [ { "id": 1, "name": "javascript" } ],
-    "author": { "id": "uuid", "username": "..." }
-  }
-]
+{
+  "meta": { "total": 1, "perPage": 10, "currentPage": 1, "lastPage": 1 },
+  "data": [
+    {
+      "lessonId": "uuid",
+      "title": "...",
+      "slug": "...",
+      "description": "...",
+      "authorId": "uuid",
+      "isPrivate": false,
+      "createdAt": "...",
+      "updatedAt": "...",
+      "tags": [ { "id": 1, "name": "javascript" } ],
+      "author": { "id": "uuid", "username": "..." }
+    }
+  ]
+}
 ```
 
-Source: [`lessons_controller.ts:17-30`](../Lesson-service/app/controllers/lessons_controller.ts)
+`author` is preloaded for authenticated callers only. For anonymous callers the lesson objects have no `author` key.
+
+Source: [`lessons_controller.ts:17-43`](../Lesson-service/app/controllers/lessons_controller.ts)
 
 ### `POST /lessons`
 
@@ -119,8 +131,8 @@ Validation rules ([`app/validators/lesson.ts`](../Lesson-service/app/validators/
 
 | Field | Rules |
 |-------|-------|
-| `title` | Required, alphanumeric + dashes/spaces/underscores, 1–100 chars. |
-| `description` | Optional string, max 500 chars. |
+| `title` | Required string, 1–100 chars. The slug is derived from it: the title is lowercased; ASCII letters and digits and dashes are kept, spaces and underscores become dashes, all other characters are stripped. A title that yields an empty slug returns `400 A title is required`. |
+| `description` | Optional string, max 5000 chars. |
 | `privacy` | Required boolean. |
 | `tags` | Required non-empty array, max 10 items; each item `{ id: number, name: string }`. |
 
@@ -210,11 +222,13 @@ Source: [`lessons_controller.ts:200-209`](../Lesson-service/app/controllers/less
 
 ### `GET /lessons/cnt/:author`
 
-List lessons by author username.
+List lessons by author username, paginated.
 
-**Path parameter:** `author` — username (resolved via the local `users` table).
+**Path parameter:** `author` — username or user ID (resolved via the local `users` table).
 
-**Response (`200 OK`):** array of lessons visible to the caller.
+**Query parameters:** `page` (default `1`), `limit` (default `10`, clamped to 1–100).
+
+**Response (`200 OK`):** a paginated object (Lucid paginator) with lessons in `data`, containing only the public lessons of that author plus the caller's own lessons when authenticated.
 
 **Errors:**
 
@@ -456,7 +470,8 @@ Common error strings returned in the response body are defined in
 | User fetch failed | `Unable to fetch user info for the given userId` |
 | Lesson not found | `Lesson not found` |
 | No lessons by author | `No lessons found for the given author` |
-| Duplicate slug | `A lesson with the same title already exists for this author` |
+| Duplicate slug (create/update) | `A lesson with the same title already exists for this author` |
+| Title yields empty slug | `A title is required` |
 | File not found | `File not found` |
 | No files provided | `No files provided` |
 | File ownership denied | `You do not own any of the provided files` |
