@@ -7,8 +7,8 @@ export const tagsSchema = vine.object({
 
 //TODO Change if wanted to add html/markdown in title/desctiption
 export const lessonCreationValidator = vine.create({
-  title: vine.string().minLength(1).maxLength(150),
-  description: vine.string().maxLength(500).optional(),
+  title: vine.string().minLength(1).maxLength(100),
+  description: vine.string().maxLength(5000).optional(),
   privacy: vine.boolean(),
   tags: vine.array(tagsSchema).minLength(1).maxLength(10),
 })
@@ -19,7 +19,7 @@ export const lessonCreationValidator = vine.create({
  */
 export const lessonUpdateValidator = vine.create({
   title: vine.string().minLength(1).maxLength(100).optional(),
-  description: vine.string().maxLength(500).optional(),
+  description: vine.string().maxLength(5000).optional(),
   privacy: vine.boolean().optional(),
   tags: vine.array(tagsSchema).minLength(1).maxLength(10).optional(),
 })
