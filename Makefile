@@ -1,8 +1,10 @@
 .PHONY: all build network env env-force run up down down-v clean clean-all clean-i list
 
 # Variables
+PROJECT      ?= backend-lesson
 COMPOSE_FILE = ./docker-compose.yml
-COMPOSE      = docker compose -f $(COMPOSE_FILE)
+COMPOSE      = docker compose -p $(PROJECT)
+NETWORK      = api-network
 IMAGE        = lesson-api:local
 
 # Colors for status lines (bold cyan / reset)
