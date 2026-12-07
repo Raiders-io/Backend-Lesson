@@ -37,6 +37,7 @@ services:
       - default-network
       - monitoring-network
       - api-network
+    restart: unless-stopped
 
   postgresql:
     container_name: lesson-db
