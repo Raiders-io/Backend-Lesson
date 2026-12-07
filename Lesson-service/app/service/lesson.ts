@@ -115,7 +115,7 @@ export class LessonOperations {
   }
 
   async getLessonById(lessonId: string, userId?: string) {
-    const lesson = await LessonHeader.findBy('lesson_id', lessonId)
+    const lesson = await LessonHeader.query().where('lesson_id', lessonId).preload('author').first()
 
     return isAccessble(lesson, userId) ? lesson : null
   }
@@ -152,7 +152,10 @@ export class LessonOperations {
   }
 
   async getLessonsByIds(lessonIds: string[], userId?: string) {
-    return filterPrivate(await LessonHeader.query().whereIn('lesson_id', lessonIds), userId)
+    return filterPrivate(
+      await LessonHeader.query().whereIn('lesson_id', lessonIds).preload('author'),
+      userId
+    )
   }
 }
 
