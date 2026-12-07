@@ -102,7 +102,7 @@ export default class LessonsController {
    * Show individual record by ID
    */
   async showById({ request, params, response }: HttpContext) {
-    const lesson = await LessonOperations.getLessonById(params.id, request.ctx?.userId)
+    const lesson = await LessonOperations.getLessonByIdWithRelations(params.id, request.ctx?.userId)
     if (!lesson) {
       return response.notFound(ErrorMessage.Lessons.NotFound)
     }

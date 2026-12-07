@@ -120,6 +120,16 @@ export class LessonOperations {
     return isAccessble(lesson, userId) ? lesson : null
   }
 
+  async getLessonByIdWithRelations(lessonId: string, userId?: string) {
+    const lesson = await LessonHeader.query()
+      .where('lesson_id', lessonId)
+      .preload('author')
+      .preload('tags')
+      .first()
+
+    return isAccessble(lesson, userId) ? lesson : null
+  }
+
   async getLessonByAuthorId(authorId: string, page: number, limit: number, userId?: string) {
     const lessons = await LessonHeader.query()
       .where('author_id', authorId)
