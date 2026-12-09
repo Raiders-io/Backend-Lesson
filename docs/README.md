@@ -1,7 +1,6 @@
 # Lesson Service
 
-_A microservice for the 42 ft_transcendence "Surprise" curriculum that manages lesson metadata,
-tags, file associations, and search across the platform._
+*his project has been created as part of the 42 curriculum by secros.*
 
 The **Lesson Service** is an [AdonisJS 7](https://adonisjs.com/) microservice (Node 24,
 TypeScript 6, ESM) that owns the lifecycle of a `lesson`: its header (title, description, privacy,
