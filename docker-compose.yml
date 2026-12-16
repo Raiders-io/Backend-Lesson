@@ -37,6 +37,8 @@ services:
       - default-network
       - monitoring-network
       - api-network
+    volumes:
+      - ./Lesson-service/lesson_tags.csv:/app/lesson_tags.csv:ro
     restart: unless-stopped
 
   postgresql:

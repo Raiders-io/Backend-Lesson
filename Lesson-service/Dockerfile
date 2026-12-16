@@ -24,8 +24,6 @@ RUN npm ci --omit=dev
 FROM dhi.io/node:24-alpine AS production
 ENV NODE_ENV=production
 
-COPY lesson_tags.csv ./
-
 COPY --from=build /app/build ./
 COPY --from=build /app/node_modules ./node_modules
 COPY entrypoint.mjs ./
